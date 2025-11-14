@@ -1,19 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { TodoPage } from '../pages/TodoPage';
 
 test('ajout et suppression de deux tâches', async ({ page }) => {
-    await page.goto('https://demo.playwright.dev/todomvc');
-    const input = page.getByPlaceholder('What needs to be done?');
-    // pause pour voir l'état initial
+    const todoPage = new TodoPage(page);
+    await todoPage.goto();
     await page.pause();
-    await input.fill('Acheter du pain');
-    await page.keyboard.press('Enter');
-    await input.fill('Aller courir');
-    await page.keyboard.press('Enter');
-    const painTask = page.getByText('Acheter du pain');
-    await painTask.hover();
-    await painTask.locator('xpath=../button').click();
-    await expect(page.getByText('Aller courir')).toBeVisible();
-    await expect(page.getByText('Acheter du pain')).not.toBeVisible();
-    // pause pour voir l'état final
+    await todoPage.addTask('Acheter du pain');
+    await todoPage.addTask('Aller courir');
+    await todoPage.deleteTask('Acheter du pain');
+    await todoPage.isTaskVisible('Aller courir');
+    await todoPage.isTaskNotVisible('Acheter du pain');
     await page.pause();
 });
